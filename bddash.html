@@ -102,16 +102,16 @@
     .btn-primary { background: var(--text); color: #fff; border-color: var(--text); }
     .btn-primary:hover { opacity: 0.9; background: var(--text); }
 
-    /* Main 1-screen landscape grid */
+    /* Main 1-screen landscape grid: 60% top numbers, 40% gender bifurcation */
     main {
       flex: 1 1 0;
       min-height: 0;
       display: grid;
-      grid-template-rows: 36fr 64fr;
+      grid-template-rows: 60fr 40fr;
       gap: 8px;
     }
 
-    /* Top line: 4 giant bold numbers */
+    /* Top line: 4 giant bold numbers taking ~60% of screen */
     .hero-row {
       min-height: 0;
       display: grid;
@@ -122,7 +122,7 @@
       background: var(--card);
       border: 1px solid var(--border);
       border-radius: 12px;
-      padding: 10px 14px;
+      padding: 14px;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -130,24 +130,24 @@
       text-align: center;
       min-height: 0;
     }
-    .hero-card.total { border-top: 4px solid var(--text); }
-    .hero-card.accepted { border-top: 4px solid var(--green); }
-    .hero-card.pending { border-top: 4px solid var(--amber); }
-    .hero-card.rejected { border-top: 4px solid var(--red); }
+    .hero-card.total { border-top: 5px solid var(--text); }
+    .hero-card.accepted { border-top: 5px solid var(--green); }
+    .hero-card.pending { border-top: 5px solid var(--amber); }
+    .hero-card.rejected { border-top: 5px solid var(--red); }
 
     .hero-label {
-      font-size: clamp(0.75rem, 1.15vw, 1rem);
+      font-size: clamp(0.85rem, 1.35vw, 1.25rem);
       font-weight: 800;
       text-transform: uppercase;
       letter-spacing: 0.08em;
       color: var(--muted);
     }
     .hero-num {
-      font-size: clamp(3rem, min(8.2vw, 15vh), 7.8rem);
+      font-size: clamp(4.2rem, min(11vw, 28vh), 12rem);
       font-weight: 900;
-      line-height: 1;
+      line-height: 0.95;
       letter-spacing: -0.04em;
-      margin-top: 4px;
+      margin-top: 8px;
       font-variant-numeric: tabular-nums;
     }
     .hero-card.total .hero-num { color: var(--text); }
@@ -155,18 +155,66 @@
     .hero-card.pending .hero-num { color: var(--amber); }
     .hero-card.rejected .hero-num { color: var(--red); }
 
-    /* Bottom row: 3 bifurcation graphs */
-    .charts-row {
+    /* Bottom row (~40%): Big Gender Tiles + Horizontal Gender Graph */
+    .gender-row {
       min-height: 0;
       display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
+      grid-template-columns: minmax(280px, 42fr) minmax(320px, 58fr);
       gap: 8px;
     }
+    .gender-tiles {
+      min-height: 0;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 8px;
+    }
+    .gender-tile {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      min-height: 0;
+    }
+    .gender-tile.male { border-top: 4px solid #2563eb; }
+    .gender-tile.female { border-top: 4px solid #db2777; }
+    .gender-tile.other { border-top: 4px solid #6366f1; }
+
+    .gt-label {
+      font-size: clamp(0.8rem, 1.1vw, 1.05rem);
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: var(--muted);
+    }
+    .gt-num {
+      font-size: clamp(2.6rem, min(6vw, 15vh), 5.8rem);
+      font-weight: 900;
+      line-height: 1;
+      letter-spacing: -0.03em;
+      margin: 6px 0 6px;
+      font-variant-numeric: tabular-nums;
+      color: var(--text);
+    }
+    .gender-tile.male .gt-num { color: #2563eb; }
+    .gender-tile.female .gt-num { color: #db2777; }
+    .gender-tile.other .gt-num { color: #6366f1; }
+    .gt-sub {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+    }
+
     .chart-card {
       background: var(--card);
       border: 1px solid var(--border);
       border-radius: 12px;
-      padding: 10px 12px 8px;
+      padding: 10px 14px 8px;
       display: flex;
       flex-direction: column;
       min-height: 0;
@@ -213,8 +261,8 @@
       .app { height: auto; width: 100%; }
       main { grid-template-rows: auto auto; }
       .hero-row { grid-template-columns: repeat(2, 1fr); }
-      .charts-row { grid-template-columns: 1fr; }
-      .chart-wrap { height: 240px; }
+      .gender-row { grid-template-columns: 1fr; }
+      .chart-wrap { height: 220px; }
     }
   </style>
 </head>
@@ -280,19 +328,12 @@
         </div>
       </section>
 
-      <!-- BOTTOM ROW: 3 BIFURCATION GRAPHS WITH NUMBERS ON TOP -->
-      <section class="charts-row" aria-label="Bifurcations">
-        <div class="chart-card">
-          <h2 class="chart-title">By Status</h2>
-          <div class="chart-wrap"><canvas id="statusChart"></canvas></div>
-        </div>
+      <!-- BOTTOM ROW (~40%): BIG GENDER TILES + HORIZONTAL GENDER GRAPH -->
+      <section class="gender-row" aria-label="Gender Bifurcation">
+        <div class="gender-tiles" id="genderTiles"></div>
         <div class="chart-card">
           <h2 class="chart-title">By Gender</h2>
           <div class="chart-wrap"><canvas id="genderChart"></canvas></div>
-        </div>
-        <div class="chart-card">
-          <h2 class="chart-title">By Blood Group</h2>
-          <div class="chart-wrap"><canvas id="bloodChart"></canvas></div>
         </div>
       </section>
     </main>
@@ -327,9 +368,9 @@
     let refreshTimer = null;
     const charts = {};
 
-    // Draws big bold totals cleanly above stacked bars
-    const stackedTopTotalsPlugin = {
-      id: "stackedTopTotals",
+    // Draws big bold totals cleanly at the right end of horizontal stacked bars
+    const stackedRightTotalsPlugin = {
+      id: "stackedRightTotals",
       afterDatasetsDraw(chart) {
         const { ctx, data, scales } = chart;
         if (!scales.x || !scales.y) return;
@@ -337,13 +378,13 @@
         ctx.save();
         ctx.font = "800 18px -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif";
         ctx.fillStyle = "#0f172a";
-        ctx.textAlign = "center";
-        ctx.textBaseline = "bottom";
+        ctx.textAlign = "left";
+        ctx.textBaseline = "middle";
 
         for (let i = 0; i < count; i++) {
           let total = 0;
-          let topY = null;
-          let xPos = null;
+          let maxX = null;
+          let yPos = null;
 
           chart.data.datasets.forEach((ds, dsIdx) => {
             const meta = chart.getDatasetMeta(dsIdx);
@@ -352,13 +393,13 @@
             total += val;
             const bar = meta.data[i];
             if (bar && val > 0) {
-              xPos = bar.x;
-              if (topY === null || bar.y < topY) topY = bar.y;
+              yPos = bar.y;
+              if (maxX === null || bar.x > maxX) maxX = bar.x;
             }
           });
 
-          if (total > 0 && xPos !== null && topY !== null) {
-            ctx.fillText(total.toLocaleString(), xPos, topY - 5);
+          if (total > 0 && maxX !== null && yPos !== null) {
+            ctx.fillText(total.toLocaleString(), maxX + 8, yPos);
           }
         }
         ctx.restore();
@@ -558,112 +599,69 @@
         (bFilter === "All" || r.bloodGroup === bFilter)
       );
 
-      document.getElementById("kpiTotal").textContent = filtered.length.toLocaleString();
+      const total = filtered.length;
+      document.getElementById("kpiTotal").textContent = total.toLocaleString();
       document.getElementById("kpiAccepted").textContent = filtered.filter(r => r.status === "Accepted").length.toLocaleString();
       document.getElementById("kpiPending").textContent = filtered.filter(r => r.status === "Pending").length.toLocaleString();
       document.getElementById("kpiRejected").textContent = filtered.filter(r => r.status === "Rejected").length.toLocaleString();
 
       const statuses = uniqueSorted([...STATUS_ORDER, ...filtered.map(r => r.status)], STATUS_ORDER);
       const genders = uniqueSorted(filtered.map(r => r.gender), GENDER_ORDER);
-      const bloods = uniqueSorted(filtered.map(r => r.bloodGroup), BLOOD_ORDER);
 
-      // 1. BY STATUS (big bold numbers on top of each bar)
-      upsertChart("statusChart", {
-        type: "bar",
-        data: {
-          labels: statuses,
-          datasets: [{
-            label: "Count",
-            data: statuses.map(s => filtered.filter(r => r.status === s).length),
-            backgroundColor: statuses.map((s, i) => STATUS_COLORS[s] || ["#6366f1", "#ec4899", "#14b8a6"][i % 3]),
-            borderRadius: 8,
-            maxBarThickness: 68
-          }]
-        },
-        options: {
-          responsive: true,
-          maintainAspectRatio: false,
-          layout: { padding: { top: 28 } },
-          plugins: {
-            legend: { display: false },
-            datalabels: {
-              anchor: "end",
-              align: "end",
-              offset: 2,
-              color: "#0f172a",
-              font: { weight: "800", size: 18 },
-              formatter: (v) => v.toLocaleString()
-            }
-          },
-          scales: {
-            y: { beginAtZero: true, grace: "20%", ticks: { precision: 0 }, grid: { color: "#f1f5f9" } },
-            x: { grid: { display: false }, ticks: { font: { weight: "700", size: 13 }, color: "#0f172a" } }
-          }
-        }
-      });
+      // Big tiles for Gender totals
+      const genderClass = (g) => {
+        const l = g.toLowerCase();
+        if (l === "male") return "male";
+        if (l === "female") return "female";
+        return "other";
+      };
+      document.getElementById("genderTiles").innerHTML = genders.length
+        ? genders.map(g => {
+            const rows = filtered.filter(r => r.gender === g);
+            const acc = rows.filter(r => r.status === "Accepted").length;
+            const pen = rows.filter(r => r.status === "Pending").length;
+            const rej = rows.filter(r => r.status === "Rejected").length;
+            const share = total ? Math.round((rows.length / total) * 100) : 0;
+            return `
+              <div class="gender-tile ${genderClass(g)}">
+                <div class="gt-label">${escapeHtml(g)} (${share}%)</div>
+                <div class="gt-num">${rows.length.toLocaleString()}</div>
+                <div class="gt-sub">Acc ${acc} • Pen ${pen} • Rej ${rej}</div>
+              </div>
+            `;
+          }).join("")
+        : '<div class="gender-tile"><div class="gt-label">No matching records</div></div>';
 
-      // 2. BY GENDER (stacked by Status, segment numbers inside + big total on top of each bar)
+      // Horizontal Gender graph stacked by Status with numbers inside & total at right end
       upsertChart("genderChart", {
         type: "bar",
-        plugins: [stackedTopTotalsPlugin],
+        plugins: [stackedRightTotalsPlugin],
         data: {
           labels: genders.length ? genders : ["No data"],
           datasets: statuses.map((s, idx) => ({
             label: s,
             data: genders.map(g => filtered.filter(r => r.gender === g && r.status === s).length),
             backgroundColor: STATUS_COLORS[s] || ["#6366f1", "#ec4899", "#14b8a6"][idx % 3],
-            borderRadius: 4,
-            maxBarThickness: 68
+            borderRadius: 5,
+            maxBarThickness: 56
           }))
         },
         options: {
+          indexAxis: "y",
           responsive: true,
           maintainAspectRatio: false,
-          layout: { padding: { top: 28 } },
+          layout: { padding: { right: 36 } },
           plugins: {
             legend: { position: "bottom", labels: { boxWidth: 12, font: { size: 11, weight: "600" } } },
             datalabels: {
               color: "#ffffff",
-              font: { weight: "800", size: 14 },
+              font: { weight: "800", size: 15 },
               display: (ctx) => ctx.dataset.data[ctx.dataIndex] > 0
             }
           },
           scales: {
-            x: { stacked: true, grid: { display: false }, ticks: { font: { weight: "700", size: 13 }, color: "#0f172a" } },
-            y: { stacked: true, beginAtZero: true, grace: "22%", ticks: { precision: 0 }, grid: { color: "#f1f5f9" } }
-          }
-        }
-      });
-
-      // 3. BY BLOOD GROUP (stacked by Status, segment numbers inside + big total on top of each bar)
-      upsertChart("bloodChart", {
-        type: "bar",
-        plugins: [stackedTopTotalsPlugin],
-        data: {
-          labels: bloods.length ? bloods : ["No data"],
-          datasets: statuses.map((s, idx) => ({
-            label: s,
-            data: bloods.map(b => filtered.filter(r => r.bloodGroup === b && r.status === s).length),
-            backgroundColor: STATUS_COLORS[s] || ["#6366f1", "#ec4899", "#14b8a6"][idx % 3],
-            borderRadius: 4,
-            maxBarThickness: 64
-          }))
-        },
-        options: {
-          responsive: true,
-          maintainAspectRatio: false,
-          layout: { padding: { top: 28 } },
-          plugins: {
-            legend: { position: "bottom", labels: { boxWidth: 12, font: { size: 11, weight: "600" } } },
-            datalabels: {
-              color: "#ffffff",
-              font: { weight: "800", size: 14 },
-              display: (ctx) => ctx.dataset.data[ctx.dataIndex] > 0
-            }
-          },
-          scales: {
-            x: { stacked: true, grid: { display: false }, ticks: { font: { weight: "700", size: 13 }, color: "#0f172a" } },
-            y: { stacked: true, beginAtZero: true, grace: "22%", ticks: { precision: 0 }, grid: { color: "#f1f5f9" } }
+            x: { stacked: true, beginAtZero: true, grace: "16%", ticks: { precision: 0 }, grid: { color: "#f1f5f9" } },
+            y: { stacked: true, grid: { display: false }, ticks: { font: { weight: "800", size: 14 }, color: "#0f172a" } }
           }
         }
       });
