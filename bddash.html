@@ -3,11 +3,17 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Blood Camp Dashboard</title>
+  <title>RSSB Baltana - BD Live Tracker</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800;900&display=swap" rel="stylesheet" />
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.2.0/dist/chartjs-plugin-datalabels.min.js"></script>
   <style>
     :root {
+      --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --rssb-cherry: #7a1a1a;
+      --rssb-cherry-dark: #5c1212;
       --bg: #f8fafc;
       --card: #ffffff;
       --text: #0f172a;
@@ -18,7 +24,10 @@
       --amber: #d97706;
       --red: #dc2626;
     }
-    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    *, *::before, *::after, button, input, select {
+      box-sizing: border-box;
+      font-family: var(--font-sans);
+    }
     html, body {
       margin: 0;
       padding: 0;
@@ -37,40 +46,50 @@
       gap: 8px;
     }
 
-    /* Ultra-minimal top bar */
+    /* RSSB Cherry Red Heading Bar */
     header {
       flex: 0 0 auto;
+      background: linear-gradient(135deg, var(--rssb-cherry-dark), var(--rssb-cherry));
+      color: #ffffff;
+      border-radius: 10px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
-      padding: 4px 6px;
+      gap: 12px;
+      padding: 8px 14px;
+      box-shadow: 0 2px 10px rgba(122, 26, 26, 0.22);
     }
     .brand {
       display: flex;
       align-items: center;
-      gap: 10px;
-      font-size: 0.95rem;
-      font-weight: 700;
-      letter-spacing: -0.01em;
-      color: var(--text);
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .brand-title {
+      margin: 0;
+      font-size: clamp(1.1rem, 1.95vw, 1.75rem);
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      line-height: 1.1;
+      color: #ffffff;
     }
     .sync-pill {
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      font-size: 0.75rem;
-      font-weight: 600;
-      color: var(--muted);
-      background: var(--card);
-      border: 1px solid var(--border);
-      padding: 3px 9px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: #ffffff;
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      padding: 4px 10px;
       border-radius: 999px;
       font-variant-numeric: tabular-nums;
     }
-    .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--amber); }
-    .dot.live { background: var(--green); }
-    .dot.error { background: var(--red); }
+    .dot { width: 7px; height: 7px; border-radius: 50%; background: #fbbf24; }
+    .dot.live { background: #34d399; }
+    .dot.error { background: #fca5a5; }
 
     .controls {
       display: flex;
@@ -79,28 +98,34 @@
       flex-wrap: wrap;
     }
     .controls select {
-      padding: 4px 8px;
+      padding: 5px 8px;
       font-size: 0.78rem;
       font-weight: 600;
-      color: var(--text);
-      background: var(--card);
-      border: 1px solid var(--border);
+      color: #ffffff;
+      background: rgba(255, 255, 255, 0.15);
+      border: 1px solid rgba(255, 255, 255, 0.28);
       border-radius: 6px;
       cursor: pointer;
+    }
+    .controls select option {
+      color: var(--text);
+      background: #ffffff;
     }
     button {
-      border: 1px solid var(--border);
-      background: var(--card);
-      color: var(--text);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      background: rgba(255, 255, 255, 0.15);
+      color: #ffffff;
       border-radius: 6px;
-      padding: 4px 10px;
+      padding: 5px 10px;
       font-size: 0.78rem;
-      font-weight: 600;
+      font-weight: 700;
       cursor: pointer;
     }
-    button:hover { background: #f1f5f9; }
-    .btn-primary { background: var(--text); color: #fff; border-color: var(--text); }
-    .btn-primary:hover { opacity: 0.9; background: var(--text); }
+    button:hover { background: rgba(255, 255, 255, 0.26); }
+    .btn-outline { border-color: var(--border); background: var(--card); color: var(--text); }
+    .btn-outline:hover { background: #f1f5f9; }
+    .btn-primary { background: var(--rssb-cherry); color: #fff; border-color: var(--rssb-cherry); }
+    .btn-primary:hover { opacity: 0.92; background: var(--rssb-cherry); }
 
     /* Main 1-screen landscape grid: 60% top numbers, 40% gender bifurcation */
     main {
@@ -136,18 +161,22 @@
     .hero-card.rejected { border-top: 5px solid var(--red); }
 
     .hero-label {
-      font-size: clamp(0.85rem, 1.35vw, 1.25rem);
+      font-size: clamp(1.2rem, 2.05vw, 2.2rem);
       font-weight: 800;
       text-transform: uppercase;
-      letter-spacing: 0.08em;
+      letter-spacing: 0.04em;
+      line-height: 1.1;
       color: var(--muted);
+      white-space: normal;
+      overflow-wrap: break-word;
+      max-width: 100%;
     }
     .hero-num {
-      font-size: clamp(4.2rem, min(11vw, 28vh), 12rem);
+      font-size: clamp(4rem, min(10.5vw, 24vh), 10.5rem);
       font-weight: 900;
       line-height: 0.95;
       letter-spacing: -0.04em;
-      margin-top: 8px;
+      margin-top: 10px;
       font-variant-numeric: tabular-nums;
     }
     .hero-card.total .hero-num { color: var(--text); }
@@ -185,18 +214,28 @@
     .gender-tile.other { border-top: 4px solid #6366f1; }
 
     .gt-label {
-      font-size: clamp(0.8rem, 1.1vw, 1.05rem);
+      font-size: clamp(1.25rem, 2.15vw, 2.1rem);
       font-weight: 800;
       text-transform: uppercase;
-      letter-spacing: 0.07em;
+      letter-spacing: 0.05em;
+      line-height: 1.05;
+      color: var(--text);
+    }
+    .gt-pct {
+      font-size: clamp(0.9rem, 1.25vw, 1.2rem);
+      font-weight: 700;
       color: var(--muted);
+      margin-top: 2px;
+      line-height: 1.15;
+      white-space: normal;
+      overflow-wrap: break-word;
     }
     .gt-num {
-      font-size: clamp(2.6rem, min(6vw, 15vh), 5.8rem);
+      font-size: clamp(2.4rem, min(5.4vw, 12.5vh), 4.8rem);
       font-weight: 900;
       line-height: 1;
       letter-spacing: -0.03em;
-      margin: 6px 0 6px;
+      margin: 6px 0;
       font-variant-numeric: tabular-nums;
       color: var(--text);
     }
@@ -204,7 +243,7 @@
     .gender-tile.female .gt-num { color: #db2777; }
     .gender-tile.other .gt-num { color: #6366f1; }
     .gt-sub {
-      font-size: 0.78rem;
+      font-size: 0.82rem;
       font-weight: 700;
       color: var(--muted);
       font-variant-numeric: tabular-nums;
@@ -238,7 +277,7 @@
     #settingsPanel {
       display: none;
       position: fixed;
-      top: 46px;
+      top: 62px;
       right: 12px;
       z-index: 50;
       width: min(420px, calc(100vw - 24px));
@@ -270,7 +309,7 @@
   <div class="app">
     <header>
       <div class="brand">
-        <span>Blood Camp Registrations</span>
+        <h1 class="brand-title">RSSB BALTANA - BD LIVE TRACKER</h1>
         <span class="sync-pill">
           <span id="syncDot" class="dot"></span>
           <span id="syncStatus">Syncing...</span>
@@ -302,7 +341,7 @@
         </select>
       </div>
       <div style="display:flex; gap:8px; justify-content:flex-end;">
-        <button onclick="toggleSettings()">Close</button>
+        <button class="btn-outline" onclick="toggleSettings()">Close</button>
         <button class="btn-primary" onclick="saveSettings()">Save &amp; Sync</button>
       </div>
     </div>
@@ -340,6 +379,11 @@
   </div>
 
   <script>
+    const UNIFIED_FONT = '"Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+    if (typeof Chart !== "undefined") {
+      Chart.defaults.font.family = UNIFIED_FONT;
+    }
+
     const DEFAULT_ENDPOINT = "https://script.google.com/macros/s/AKfycbzJz6BZtUwoHiVpgdZxJNF60QQ5yrYsV6zADxVfp0pNcpBgfnO2lF2vZ72gpmXfTcB7/exec";
 
     const BLOOD_ORDER = ["A +", "A (-)", "B +", "B (-)", "AB +", "AB (-)", "O +", "O (-)"];
@@ -376,7 +420,7 @@
         if (!scales.x || !scales.y) return;
         const count = data.labels.length;
         ctx.save();
-        ctx.font = "800 18px -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif";
+        ctx.font = `800 18px ${UNIFIED_FONT}`;
         ctx.fillStyle = "#0f172a";
         ctx.textAlign = "left";
         ctx.textBaseline = "middle";
@@ -624,7 +668,8 @@
             const share = total ? Math.round((rows.length / total) * 100) : 0;
             return `
               <div class="gender-tile ${genderClass(g)}">
-                <div class="gt-label">${escapeHtml(g)} (${share}%)</div>
+                <div class="gt-label">${escapeHtml(g)}</div>
+                <div class="gt-pct">${share}% of registrations</div>
                 <div class="gt-num">${rows.length.toLocaleString()}</div>
                 <div class="gt-sub">Acc ${acc} • Pen ${pen} • Rej ${rej}</div>
               </div>
