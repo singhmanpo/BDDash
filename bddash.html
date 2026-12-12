@@ -321,6 +321,7 @@
     ];
 
     let rawRecords = [];
+    let lastSnapshot = "";
     let isFetching = false;
     let refreshTimer = null;
     const charts = {};
@@ -446,7 +447,7 @@
       document.getElementById("syncStatus").textContent = text;
     }
 
-    async function loadData() {
+    async function loadData(isManual = true) {
       if (isFetching) return;
       const endpoint = getActiveEndpoint();
       if (!endpoint) {
@@ -458,7 +459,7 @@
       }
 
       isFetching = true;
-      setSyncUI("syncing", "Syncing...");
+      if (!lastSnapshot || isManual) setSyncUI("syncing", "Syncing...");
       try {
         const sep = endpoint.includes("?") ? "&" : "?";
         const res = await fetch(`${endpoint}${sep}t=${Date.now()}`);
@@ -467,19 +468,30 @@
         if (json.ok === false) throw new Error(json.error || "Endpoint error");
         if (!Array.isArray(json.records)) throw new Error("Invalid payload");
 
-        rawRecords = json.records.map(r => ({
+        const nextRecords = json.records.map(r => ({
           gender: normalizeGender(r.gender),
           bloodGroup: normalizeBloodGroup(r.bloodGroup),
           status: normalizeStatus(r.status)
         }));
+        const snapshot = JSON.stringify(nextRecords);
+        const changed = snapshot !== lastSnapshot;
+        rawRecords = nextRecords;
+        lastSnapshot = snapshot;
+
         setSyncUI("live", `Live • ${new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" })}`);
+        if (changed) {
+          populateFilterOptions();
+          renderDashboard();
+        }
       } catch (err) {
-        if (!rawRecords.length) rawRecords = SAMPLE_RECORDS.slice();
+        if (!rawRecords.length) {
+          rawRecords = SAMPLE_RECORDS.slice();
+          populateFilterOptions();
+          renderDashboard();
+        }
         setSyncUI("error", `Sync error (${err.message})`);
       } finally {
         isFetching = false;
-        populateFilterOptions();
-        renderDashboard();
       }
     }
 
@@ -490,7 +502,7 @@
       }
       const sec = parseInt(document.getElementById("refreshInterval").value, 10) || 0;
       if (sec > 0 && getActiveEndpoint()) {
-        refreshTimer = setInterval(loadData, sec * 1000);
+        refreshTimer = setInterval(() => loadData(false), sec * 1000);
       }
     }
 
@@ -499,11 +511,31 @@
       localStorage.setItem("bddash_refresh", document.getElementById("refreshInterval").value);
       toggleSettings();
       scheduleAutoRefresh();
-      loadData();
+      loadData(true);
     }
 
     function upsertChart(id, config) {
-      if (charts[id]) charts[id].destroy();
+      const existing = charts[id];
+      if (existing) {
+        existing.data.labels = config.data.labels;
+        const sameShape =
+          existing.data.datasets.length === config.data.datasets.length &&
+          existing.data.datasets.every((ds, i) => ds.label === config.data.datasets[i].label);
+
+        if (sameShape) {
+          config.data.datasets.forEach((nextDs, i) => {
+            existing.data.datasets[i].data = nextDs.data;
+            existing.data.datasets[i].backgroundColor = nextDs.backgroundColor;
+          });
+        } else {
+          existing.data.datasets = config.data.datasets;
+        }
+        existing.update("none");
+        return;
+      }
+
+      config.options = config.options || {};
+      config.options.animation = { duration: 150 };
       const extraPlugins = [];
       if (typeof ChartDataLabels !== "undefined") extraPlugins.push(ChartDataLabels);
       config.plugins = [...(config.plugins || []), ...extraPlugins];
