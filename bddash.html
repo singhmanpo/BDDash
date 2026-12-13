@@ -231,23 +231,17 @@
       overflow-wrap: break-word;
     }
     .gt-num {
-      font-size: clamp(2.4rem, min(5.4vw, 12.5vh), 4.8rem);
+      font-size: clamp(2.8rem, min(6.2vw, 15vh), 5.6rem);
       font-weight: 900;
       line-height: 1;
       letter-spacing: -0.03em;
-      margin: 6px 0;
+      margin-top: 8px;
       font-variant-numeric: tabular-nums;
       color: var(--text);
     }
     .gender-tile.male .gt-num { color: #2563eb; }
     .gender-tile.female .gt-num { color: #db2777; }
     .gender-tile.other .gt-num { color: #6366f1; }
-    .gt-sub {
-      font-size: 0.82rem;
-      font-weight: 700;
-      color: var(--muted);
-      font-variant-numeric: tabular-nums;
-    }
 
     .chart-card {
       background: var(--card);
@@ -662,16 +656,12 @@
       document.getElementById("genderTiles").innerHTML = genders.length
         ? genders.map(g => {
             const rows = filtered.filter(r => r.gender === g);
-            const acc = rows.filter(r => r.status === "Accepted").length;
-            const pen = rows.filter(r => r.status === "Pending").length;
-            const rej = rows.filter(r => r.status === "Rejected").length;
             const share = total ? Math.round((rows.length / total) * 100) : 0;
             return `
               <div class="gender-tile ${genderClass(g)}">
                 <div class="gt-label">${escapeHtml(g)}</div>
-                <div class="gt-pct">${share}% of registrations</div>
+                <div class="gt-pct">${share}%</div>
                 <div class="gt-num">${rows.length.toLocaleString()}</div>
-                <div class="gt-sub">Acc ${acc} • Pen ${pen} • Rej ${rej}</div>
               </div>
             `;
           }).join("")
